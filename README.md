@@ -86,7 +86,3 @@ In Colab, run the template's clone and install cells, then:
 BloodMNIST downloads automatically through the `medmnist` package.
 Source: https://github.com/MedMNIST/MedMNIST
 (Yang et al., *MedMNIST v2*, Scientific Data, 2023)
-
-BloodMNIST downloads automatically through the `medmnist` package.
-Source: https://github.com/MedMNIST/MedMNIST
-(Yang et al., *MedMNIST v2*, Scientific Data, 2023)
