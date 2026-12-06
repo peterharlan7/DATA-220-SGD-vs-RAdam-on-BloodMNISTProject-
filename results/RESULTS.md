@@ -23,15 +23,16 @@ Numbers below are **validation** results. The test set has not been used yet.
 
 ## 2. Final runs (10 epochs, seeds 42 / 43 / 44)
 
-| | SGD (lr 0.01) | RAdam (lr 0.001) |
-|---|---|---|
-| Final val accuracy per seed | 69.2 / 78.7 / 81.8 | 90.8 / 92.1 / 92.6 |
-| **Mean ± std** | **76.6% ± 6.5** | **91.8% ± 1.0** |
-| Best epoch, mean over seeds | 86.8% | 92.5% |
-| First epoch reaching 90% | never (in 10 epochs) | 3 / 6 / 7 |
+| | SGD (lr 0.01) | RAdam (lr 0.001), re-runs | RAdam, Sai's original runs |
+|---|---|---|---|
+| Final val accuracy per seed | 69.2 / 78.7 / 81.8 | 93.5 / 92.4 / 90.0 | 90.8 / 92.1 / 92.6 |
+| **Mean ± std** | **76.6% ± 6.5** | **92.0% ± 1.8** | 91.8% ± 1.0 |
+| First epoch reaching 90% | never (best single epoch 87.9%) | 3 / 10 / 10 | 3 / 6 / 7 |
+| Largest swing between epochs | 30 points | 18 points | 17 points |
 
-- SGD's validation accuracy swings by up to 30 points between epochs; RAdam's by up to 17.
-- Files: `final_sgd_*.csv`, `final_radam_*.csv`
+- The RAdam re-runs are the ones reported in the report and slides, because they are the models scored on the test set (`final_test_eval.py`). Sai's original checkpoints were saved to the git-ignored `checkpoints/` folder and never reached the repo; the re-runs use the same `init.pt`, seeds and learning rate. CPU training is not bit-for-bit reproducible, so individual runs differ by 0.3–2.7 points, but the means agree within 0.2 points.
+- Files: `final_sgd_*.csv`, `final_radam_*_rerun.csv` (reported), `final_radam_lr0.001_seed4*.csv` (originals)
+- Figure: `curves.png` (report), `training_curves_slide_transparent.png` (slides)
 
 ## 3. Cost
 
@@ -43,12 +44,15 @@ Numbers below are **validation** results. The test set has not been used yet.
 - Sai's RAdam final runs were on a Mac (~17 s/epoch) and Peter's SGD runs on Colab (~31 s/epoch), so compare time only on the same machine.
 - File: `memory_check.csv`
 
-## 4. Still to do
+## 4. Test set (last-epoch models, evaluated once)
 
-- [ ] Upload RAdam checkpoints to `checkpoints/` 
-- [ ] Test-set evaluation, once per final model 
-- [ ] Results figures 
-- [ ] Results table vs MedMNIST baselines 
-- [ ] Conclusions 
-- [ ] README cleanup 
-- [ ] Final slides and submission as "Group 7", Dec 7 
+| Model | Optimizer | Epochs | Test accuracy | Test AUC |
+|---|---|---|---|---|
+| ResNet-8 (ours) | SGD, 0.01 | 10 | 75.9% ± 6.9 | 0.969 ± 0.016 |
+| ResNet-8 (ours) | RAdam, 0.001 | 10 | **91.0% ± 1.5** | **0.993 ± 0.002** |
+| ResNet-18, 28×28 (Yang et al. 2023) | Adam, 0.001 | 100 | 95.8% | 0.998 |
+| ResNet-50, 28×28 (Yang et al. 2023) | Adam, 0.001 | 100 | 95.6% | 0.997 |
+
+- RAdam beats SGD by 15.1 points and is 4.8 points below ResNet-18, with about 140× fewer weights and 10× fewer epochs.
+- Hardest classes (per-class test accuracy, SGD → RAdam): monocyte 16.1% → 72.8%, immature granulocytes 47.8% → 88.4%, basophil 55.2% → 82.2%, lymphocyte 68.3% → 79.0%. Platelets are near 100% for both.
+- Files: `test_results.md`, `test_results.csv`, `test_summary.csv`, `test_per_class.csv`, `confusion_matrices.png`
