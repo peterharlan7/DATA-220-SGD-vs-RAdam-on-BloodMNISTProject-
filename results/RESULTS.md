@@ -41,7 +41,7 @@ Section 4 is the **test** set, evaluated once per final model after those choice
 | | SGD | RAdam |
 |---|---|---|
 | Extra optimizer memory | 0 B | 623,412 B = 0.59 MiB (matches the calculation exactly) |
-| Seconds per epoch (early runs, same Colab CPU) | 30.6 | 30.6 |
+| Seconds per epoch (early runs, same Colab CPU) | 29.7 | 30.6 |
 
 - Sai's RAdam final runs were on a Mac (~17 s/epoch) and Peter's SGD runs on Colab (~31 s/epoch), so compare time only on the same machine.
 - File: `memory_check.csv`; figure: `memory.png` (report), `memory_slide_transparent.png` (slides)
