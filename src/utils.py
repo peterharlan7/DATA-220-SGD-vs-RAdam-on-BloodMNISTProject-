@@ -1,5 +1,4 @@
 """Shared helpers. Owner: Peter."""
-import os
 import random
 
 import numpy as np
@@ -11,7 +10,8 @@ def set_seed(seed: int = 42) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    os.environ["PYTHONHASHSEED"] = str(seed)
+    # PYTHONHASHSEED is not set here: it only takes effect when Python starts,
+    # and nothing in this project depends on hash order.
     torch.use_deterministic_algorithms(True, warn_only=True)
 
 

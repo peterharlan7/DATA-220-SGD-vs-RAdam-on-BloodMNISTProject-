@@ -139,6 +139,8 @@ def test_model(model, batch_size: int = 64, seed: int = 42):
     """Final test-set evaluation. Use ONCE per final model (Sprint 4), never for choosing LRs.
 
     Returns {"loss", "acc", "auc", "confusion_matrix", "per_class_acc"}.
+    `seed` only seeds the (unused) training loader; the test loader is not
+    shuffled, so the result does not depend on it.
     """
     _, _, test_loader = get_loaders(batch_size=batch_size, seed=seed)
     r = evaluate(model, test_loader, nn.CrossEntropyLoss(), return_predictions=True)

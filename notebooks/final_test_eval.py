@@ -2,9 +2,10 @@
 
 What it does
   1. Makes sure all six final checkpoints exist in checkpoints/.
-     The SGD ones are in the repo. The RAdam ones were never pushed, so any that
-     are missing are recreated by re-running the final RAdam run (same init.pt,
-     same seed, same LR 0.001, 10 epochs). The rerun's per-epoch log is saved as
+     All six are now in the repo. (Sai's original RAdam models were never pushed;
+     the committed RAdam checkpoints are the re-runs this script made.) Any
+     checkpoint that is missing is recreated by re-running that final run (same
+     init.pt, same seed, same LR, 10 epochs). The rerun's per-epoch log is saved as
      final_radam_lr0.001_seed<S>_rerun.csv and compared with Sai's original CSV,
      so we can show the recreated model matches the original run.
   2. Evaluates each of the six models ONCE on the test set.

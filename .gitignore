@@ -223,9 +223,11 @@ sample_data/
 data/
 *.npz
 
-# Training checkpoints (init.pt is NOT ignored — commit it)
-checkpoints/
+# Training checkpoints
+# init.pt and the six final models in checkpoints/final_*_seed*.pth ARE committed
+# (final_test_eval.py scores them). Other checkpoints stay local.
 *.pth
+!checkpoints/final_*_seed*.pth
 *.ckpt
 
 # OS / editor clutter

@@ -13,8 +13,10 @@ src/          shared code, imported by every notebook
   data.py     BloodMNIST loading + DataLoaders           
   model.py    ResNet-8                                   
   train.py    training / evaluation loop + CSV logging   
-notebooks/    one notebook per experiment or person
-results/      CSV logs and PNG plots (committed)
+  plots.py    learning curves + summary table from the CSV logs
+notebooks/    Colab template, experiment scripts, figure scripts (plot_*.py)
+results/      CSV logs and PNG plots (committed); see results/README.md
+checkpoints/  the six final models (3 SGD + 3 RAdam re-runs) scored on the test set
 init.pt       shared starting weights (committed, never regenerate)
 ```
 
@@ -59,13 +61,14 @@ Test set, last-epoch models, mean ± std over seeds 42–44
 | ResNet-50, 28×28 (Yang et al. 2023) | Adam, lr 0.001 | 100 | 95.6 | 0.997 |
 
 - **Learning-rate sensitivity** (3-epoch screen, 10× range around the best rate): SGD's validation accuracy varied by 21.2 points, RAdam's by 6.2.
-- **Convergence** (final runs, validation): every RAdam run reached 90% (epochs 3, 10, 10); no SGD run did.
+- **Convergence** (final runs, validation): every RAdam run reached 90% (epochs 3, 10, 10; the last only just, at 90.01%); no SGD run did.
 - **Cost:** RAdam stores 623,412 bytes (0.59 MiB) of optimizer state, SGD none; time per epoch was the same (about 30 s on Colab CPU).
 
-Note: the RAdam final models were not saved from the original runs (`final_radam_lr0.001_seed4*.csv`),
-(checkpoints/ is git-ignored, so `sai_radam_final.py`'s saved models never reached the repo), so `final_test_eval.py` re-ran them with the same `init.pt`, seeds and learning rate
-(`*_rerun.csv`). The test scores and training curves use the re-runs. The originals ended
-at 91.8% mean validation accuracy, the re-runs at 92.0%.
+Note: the models from the original RAdam final runs (`final_radam_lr0.001_seed4*.csv`) were
+saved locally by `sai_radam_final.py` but never pushed, so `final_test_eval.py` re-ran them with
+the same `init.pt`, seeds and learning rate (`*_rerun.csv`). The re-run models are the RAdam
+checkpoints now in `checkpoints/`, and the test scores and training curves use them. The
+originals ended at 91.8% mean validation accuracy, the re-runs at 92.0%.
 
 ## Reproduce
 
@@ -74,12 +77,21 @@ In Colab, run the template's clone and install cells, then:
 | Step | Command | Output in `results/` |
 |---|---|---|
 | Data figures | `from src.data import save_sample_grid, save_class_counts` | `sample_grid.png`, `class_counts.png` |
-| LR screens | `run_experiment(...)` calls in `notebooks/` (SGD) and `notebooks/sai_radam_screen.py` | `screen_*.csv`, `lr_sensitivity.png` |
-| Final SGD runs | `run_experiment("sgd", lr=0.01, epochs=10, seed=s, save_model=...)` for s in 42, 43, 44 | `final_sgd_*.csv` |
+| LR screen, SGD | `!python notebooks/sgd_screen_and_final.py screen` | `screen_sgd_*.csv` |
+| LR screen, RAdam | `!python notebooks/sai_radam_screen.py` | `screen_radam_*.csv` |
+| Final SGD runs | `!python notebooks/sgd_screen_and_final.py final` | `final_sgd_*.csv`, `checkpoints/final_sgd_seed*.pth` |
 | Final RAdam runs (originals) | `notebooks/sai_radam_final.py` | `final_radam_*.csv` |
 | Test evaluation (re-runs any RAdam model not saved locally) | `!python notebooks/final_test_eval.py` (about 20 min) | `test_*`, `confusion_matrices.png`, `*_rerun.csv` |
 | Training curves | `!python notebooks/plot_training_curves.py` | `curves.png`, `training_curves_slide_transparent.png` |
-| Memory check | `notebooks/sai_memory_check.py` | `memory_check.csv` |
+| Memory check | `!python notebooks/sai_memory_check.py` | `memory_check.csv` |
+| Slide figures: LR sensitivity | `!python notebooks/plot_lr_sensitivity_slide.py` | `lr_sensitivity_slide_transparent.png` |
+| Slide figures: per-class accuracy | `!python notebooks/plot_per_class.py` | `per_class_accuracy.png`, `per_class_accuracy_slide_transparent.png` |
+| Slide figures: memory | `!python notebooks/plot_memory_slide.py` | `memory.png`, `memory_slide_transparent.png` |
+
+The original SGD runs were done in a Colab notebook that was never committed;
+`sgd_screen_and_final.py` repeats the same calls. `lr_sensitivity.png` came from that
+notebook and has no script; `lr_sensitivity_slide_transparent.png` shows the same data.
+Re-running any training step overwrites the committed CSVs, and CPU runs differ by a few points.
 
 ## Dataset
 
